@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import BarberPhoto from '../components/BarberPhoto'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Scissors } from 'lucide-react'
 import { useLanguage } from '../contexts/LanguageContext'
@@ -66,7 +67,7 @@ function BarberSelectPage() {
                     onClick={() => handleBarberSelect(barber.id)}
                   >
                     <div className="barber-image-wrapper">
-                      <img src={barber.image} alt={barber.name} loading="lazy" />
+                      <BarberPhoto src={barber.image} alt={barber.name} />
                       <div className="barber-overlay">
                         <Scissors size={32} />
                       </div>

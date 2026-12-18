@@ -71,6 +71,24 @@ app.use(cors({
 }));
 app.use(express.json());
 
+if (process.env.VERCEL) {
+    let connecting;
+    app.use('/api', async (req, res, next) => {
+        res.setHeader('Cache-Control', 'private, no-store');
+        try {
+            if (mongoose.connection.readyState !== 1) {
+                connecting ??= mongoose.connect(MONGODB_URI, {
+                    maxPoolSize: 5,
+                    serverSelectionTimeoutMS: 8000
+                }).finally(() => { connecting = undefined; });
+                await connecting;
+            }
+        } catch {
+            return res.status(503).json({ error: 'Database unavailable' });
+        }
+        next();
+    });
+} else {
 // Serve static files from the React frontend app
 app.use(express.static(path.join(__dirname, '../dist'), {
     setHeaders: (res, filePath) => {
@@ -95,6 +113,8 @@ mongoose.connect(MONGODB_URI)
         console.error('MongoDB connection error:', err);
         process.exit(1); // Exit if we can't connect to DB
     });
+
+}
 
 // Root endpoint
 app.get('/', (req, res) => {
@@ -1791,13 +1811,19 @@ async function sendPushNotification(payload, deviceId = null) {
     }
 }
 
+if (process.env.VERCEL) {
+    app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+}
+
+export default app;
+
 // All other GET requests not handled before will return our React app
 app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, '../dist', 'index.html'));
 });
 
 // ============ 1-HOUR REMINDER CRON JOB ============
-cron.schedule('* * * * *', async () => {
+if (!process.env.VERCEL) cron.schedule('* * * * *', async () => {
     try {
         const now = new Date();
         const oneHourFromNow = new Date(now.getTime() + 60 * 60 * 1000);

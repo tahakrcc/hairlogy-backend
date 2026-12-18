@@ -3,8 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { format, addDays, isSameDay, isPast, setHours, setMinutes, isBefore, startOfMonth, endOfMonth, eachDayOfInterval, startOfWeek, endOfWeek, addMonths, subMonths, getMonth, getYear, formatDistanceToNow } from 'date-fns'
 import { tr } from 'date-fns/locale'
 import { ArrowLeft, Calendar, Clock, User, Phone, Mail, Scissors, ChevronLeft, Edit2, Download, CheckCircle, X, Grid, List, ChevronRight, RefreshCw } from 'lucide-react'
-import html2canvas from 'html2canvas'
-import { jsPDF } from 'jspdf'
 import { useLanguage } from '../contexts/LanguageContext'
 import { bookingsAPI, barbersAPI, servicesAPI, settingsAPI } from '../services/api'
 import Toast from '../components/Toast'
@@ -644,6 +642,10 @@ function BookingPage() {
       const element = document.getElementById('booking-receipt')
       if (!element) return
 
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf')
+      ])
       const canvas = await html2canvas(element, {
         scale: 2,
         backgroundColor: '#000000',

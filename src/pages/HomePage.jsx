@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
+import BarberPhoto from '../components/BarberPhoto'
 import { useNavigate } from 'react-router-dom'
 import { Scissors, Clock, Star, Instagram, Youtube, MessageCircle, MapPin } from 'lucide-react'
-import Diamond3D from '../components/Diamond3D'
 import { useLanguage } from '../contexts/LanguageContext'
 import { barbersAPI, servicesAPI } from '../services/api'
 import './HomePage.css'
@@ -134,7 +134,7 @@ function HomePage() {
                   playsInline
                   preload="metadata"
                 >
-                  <source src="/Video_Ready.mp4" type="video/mp4" />
+                  <source src="/diamond-768.mp4" type="video/mp4" />
                 </video>
               </div>
             </div>
@@ -175,7 +175,8 @@ function HomePage() {
             <div className="hero-text">
               <div className="hero-logo-wrapper hero-logo-wrapper--large">
                 <img
-                  src="/Gemini_Generated_Image_ii78ufii78ufii78.png"
+                  src="/hairlogy-864.webp"
+                  width="864" height="587" fetchpriority="high"
                   alt="Hairlogy Yasin Premium Logo"
                   className="hero-logo-image hero-logo-image--large"
                   onError={(e) => {
@@ -204,7 +205,7 @@ function HomePage() {
                   onClick={() => navigate(`/randevu`)}
                 >
                   <div className="barber-showcase-image">
-                    <img src={barber.image} alt={barber.name} loading="lazy" decoding="async" />
+                    <BarberPhoto src={barber.image} alt={barber.name} />
                     <div className="barber-showcase-overlay"></div>
                     <div className="barber-showcase-number">0{barber.id}</div>
                   </div>

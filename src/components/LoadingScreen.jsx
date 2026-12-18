@@ -13,7 +13,7 @@ function LoadingScreen() {
         </div>
         <div className="loading-logo-wrapper">
           <img 
-            src="/Gemini_Generated_Image_ii78ufii78ufii78.png" 
+            src="/hairlogy-864.webp"
             alt="Hairlogy Yasin Premium Logo" 
             className="loading-logo-image"
             onError={(e) => {

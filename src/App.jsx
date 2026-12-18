@@ -2,16 +2,17 @@ import React, { useState, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { LanguageProvider } from './contexts/LanguageContext'
 import HomePage from './pages/HomePage'
-import BarberSelectPage from './pages/BarberSelectPage'
-import AdminPage from './pages/AdminPage'
-import StatisticsPage from './pages/StatisticsPage'
-import MaintenancePage from './pages/MaintenancePage'
-import BookingPage from './pages/BookingPage'
 import PWAInstallModal from './components/PWAInstallModal'
 import LoadingScreen from './components/LoadingScreen'
 import { settingsAPI } from './services/api'
 import './App.css'
 import './styles/greek-key-patterns.css'
+
+const BookingPage = React.lazy(() => import('./pages/BookingPage'))
+const StatisticsPage = React.lazy(() => import('./pages/StatisticsPage'))
+const AdminPage = React.lazy(() => import('./pages/AdminPage'))
+const BarberSelectPage = React.lazy(() => import('./pages/BarberSelectPage'))
+const MaintenancePage = React.lazy(() => import('./pages/MaintenancePage'))
 
 function App() {
   const [loading, setLoading] = useState(true)
@@ -20,14 +21,15 @@ function App() {
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
 
   useEffect(() => {
-    // 1. Check maintenance mode
+    let active = true
     const checkMaintenance = async () => {
       try {
         const response = await settingsAPI.getMaintenanceMode()
-        setMaintenanceMode(response.data.maintenanceMode)
+        if (active) setMaintenanceMode(response.data.maintenanceMode)
       } catch (error) {
         console.error('Error fetching maintenance mode:', error)
-        setMaintenanceMode(false) // Default to false if check fails
+      } finally {
+        if (active) setLoading(false)
       }
     }
 
@@ -46,13 +48,13 @@ function App() {
 
     trackSiteVisit();
 
-    // 2. Simulate initial loading time for branding
-    const timer = setTimeout(() => {
-      setLoading(false)
-    }, 2000)
-
+    // Keep the existing upper bound when the maintenance endpoint is slow.
+    const timer = setTimeout(() => setLoading(false), 2000)
     checkMaintenance()
-    return () => clearTimeout(timer)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
   }, [])
 
   if (loading) {
@@ -63,6 +65,7 @@ function App() {
     <LanguageProvider>
       <Router>
         <div className="app">
+          <React.Suspense fallback={<LoadingScreen />}>
           <Routes>
             {/* Admin paneli her zaman aktif kalmalı */}
             <Route path="/admin" element={<AdminPage />} />
@@ -92,6 +95,7 @@ function App() {
               </>
             )}
           </Routes>
+          </React.Suspense>
           <PWAInstallModal />
         </div>
       </Router>
